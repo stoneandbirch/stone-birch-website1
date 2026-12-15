@@ -42,7 +42,27 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS proposal_tries (k text PRIMARY KEY, fails int NOT NULL DEFAULT 0, locked_until timestamptz, updated_at timestamptz NOT NULL DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS contract_pages (slug text PRIMARY KEY, id text NOT NULL, html text NOT NULL DEFAULT '', active boolean NOT NULL DEFAULT true, title text NOT NULL DEFAULT '', signers jsonb NOT NULL DEFAULT '[]'::jsonb, sigs jsonb NOT NULL DEFAULT '[]'::jsonb, events jsonb NOT NULL DEFAULT '[]'::jsonb, fingerprint text NOT NULL DEFAULT '', pay jsonb, invoice jsonb, gate jsonb, pass_hash text NOT NULL DEFAULT '', pass_salt text NOT NULL DEFAULT '', completed_at timestamptz, updated_by text, updated_at timestamptz NOT NULL DEFAULT now())`,
   `ALTER TABLE contract_pages ADD COLUMN IF NOT EXISTS pass_code text NOT NULL DEFAULT ''`,
-  `CREATE TABLE IF NOT EXISTS portal_quotes (pid text NOT NULL, qid text NOT NULL, html text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (pid, qid))`
+  `CREATE TABLE IF NOT EXISTS invoices (id text PRIMARY KEY, pid text NOT NULL DEFAULT '', num text NOT NULL DEFAULT '', kind text NOT NULL DEFAULT 'custom', title text NOT NULL DEFAULT '', status text NOT NULL DEFAULT 'draft', data jsonb NOT NULL DEFAULT '{}'::jsonb, created_by text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS invoices_pid ON invoices (pid)`,
+  `ALTER TABLE portal_links ADD COLUMN IF NOT EXISTS show_inv boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE portal_links ADD COLUMN IF NOT EXISTS slug text`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS portal_links_slug ON portal_links (slug) WHERE slug IS NOT NULL AND slug <> ''`,
+  `ALTER TABLE portal_links ADD COLUMN IF NOT EXISTS share boolean NOT NULL DEFAULT false`,
+  `CREATE TABLE IF NOT EXISTS client_shares (id text PRIMARY KEY, pid text NOT NULL, kind text NOT NULL, name text, url text, file_id text, type text, size int, title text, img text, site text, comment text NOT NULL DEFAULT '', by_name text, deleted boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS client_shares_pid ON client_shares (pid, created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS guide_pages (slug text PRIMARY KEY, title text NOT NULL DEFAULT '', pass_hash text NOT NULL DEFAULT '', pass_salt text NOT NULL DEFAULT '', pass_code text NOT NULL DEFAULT '', active boolean NOT NULL DEFAULT true, views jsonb NOT NULL DEFAULT '[]'::jsonb, sent jsonb NOT NULL DEFAULT '[]'::jsonb, created_by text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS questionnaires (id text PRIMARY KEY, pid text NOT NULL DEFAULT '', token text NOT NULL UNIQUE, who text NOT NULL DEFAULT 'primary', name text NOT NULL DEFAULT '', email text NOT NULL DEFAULT '', rooms jsonb NOT NULL DEFAULT '[]'::jsonb, answers jsonb NOT NULL DEFAULT '{}'::jsonb, done jsonb NOT NULL DEFAULT '[]'::jsonb, status text NOT NULL DEFAULT 'sent', events jsonb NOT NULL DEFAULT '[]'::jsonb, reminded jsonb NOT NULL DEFAULT '[]'::jsonb, sent_at timestamptz, opened_at timestamptz, last_at timestamptz, submitted_at timestamptz, created_by text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS questionnaires_pid ON questionnaires (pid)`,
+  `CREATE TABLE IF NOT EXISTS time_entries (id text PRIMARY KEY, pid text NOT NULL DEFAULT '', uid text NOT NULL DEFAULT '', day text NOT NULL DEFAULT '', mins int NOT NULL DEFAULT 0, data jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS time_entries_pid ON time_entries (pid)`,
+  `CREATE INDEX IF NOT EXISTS time_entries_day ON time_entries (day)`,
+  `CREATE TABLE IF NOT EXISTS time_running (uid text PRIMARY KEY, data jsonb NOT NULL DEFAULT '{}'::jsonb, started_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS portal_quotes (pid text NOT NULL, qid text NOT NULL, html text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (pid, qid))`,
+  `ALTER TABLE portal_quotes ADD COLUMN IF NOT EXISTS opens int NOT NULL DEFAULT 0`,
+  `ALTER TABLE portal_quotes ADD COLUMN IF NOT EXISTS last_open timestamptz`,
+  `ALTER TABLE portal_quotes ADD COLUMN IF NOT EXISTS qtok text`,
+  `ALTER TABLE portal_quotes ADD COLUMN IF NOT EXISTS needpin boolean NOT NULL DEFAULT false`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS portal_quotes_qtok ON portal_quotes (qtok) WHERE qtok IS NOT NULL`
 ];
 
 export async function q(text, params) {

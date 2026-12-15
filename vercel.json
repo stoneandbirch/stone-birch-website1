@@ -62,12 +62,64 @@
       "dest": "/index.js?__p=prop/$1"
     },
     {
+      "src": "/p/([A-Za-z0-9]+)/doc/(prop|con)/([A-Za-z0-9_-]+)/?",
+      "dest": "/index.js?__p=p/$1/doc/$2/$3"
+    },
+    {
       "src": "/p/([A-Za-z0-9]+)/quote/([A-Za-z0-9_-]+)/?",
       "dest": "/index.js?__p=p/$1/quote/$2"
     },
     {
+      "src": "/q/([A-Za-z0-9]+)/?",
+      "dest": "/index.js?__p=q/$1"
+    },
+    {
       "src": "/p/([A-Za-z0-9]+)/?",
       "dest": "/index.js?__p=p/$1"
+    },
+    {
+      "src": "/quote/([A-Za-z0-9]+)/?",
+      "dest": "/index.js?__p=qt/$1"
+    },
+    {
+      "src": "/questionnaire/([A-Za-z0-9]+)/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "clientportal.stoneandbirch.com"
+        }
+      ],
+      "dest": "/index.js?__p=q/$1"
+    },
+    {
+      "src": "/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "clientportal.stoneandbirch.com"
+        }
+      ],
+      "dest": "/index.js?__p=cp-home"
+    },
+    {
+      "src": "/([a-z0-9-]+)/(.+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "clientportal.stoneandbirch.com"
+        }
+      ],
+      "dest": "/index.js?__p=cp/$1/$2"
+    },
+    {
+      "src": "/([a-z0-9-]+)/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "clientportal.stoneandbirch.com"
+        }
+      ],
+      "dest": "/index.js?__p=cp/$1"
     },
     {
       "src": "/(index\\.html)?",
@@ -77,6 +129,12 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Cache-Control": "no-cache"
       }
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/invoices",
+      "schedule": "17 13 * * *"
     }
   ]
 }
